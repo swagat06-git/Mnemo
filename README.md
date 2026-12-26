@@ -6,13 +6,32 @@
 [![LangChain](https://img.shields.io/badge/LangChain-1C3C3C?logo=langchain&logoColor=white)](https://www.langchain.com/)
 [![LangGraph](https://img.shields.io/badge/LangGraph-1C3C3C?logo=langgraph&logoColor=white)](https://www.langchain.com/langgraph)
 [![Qdrant](https://img.shields.io/badge/Qdrant-DC244C?logo=qdrant&logoColor=white)](https://qdrant.tech/)
-[![OpenAI](https://img.shields.io/badge/OpenAI-412991?logo=openai&logoColor=white)](https://openai.com/)
+[![Google Gemini](https://img.shields.io/badge/Google%20Gemini-8E75B2?logo=googlegemini&logoColor=white)](https://ai.google.dev/)
 [![Vercel](https://img.shields.io/badge/Vercel-000000?logo=vercel&logoColor=white)](https://vercel.com/)
-[![Railway](https://img.shields.io/badge/Railway-0B0D0E?logo=railway&logoColor=white)](https://railway.app/)
+[![Render](https://img.shields.io/badge/Render-46E3B7?logo=render&logoColor=black)](https://render.com/)
 
 **Live demo:** [mnemo-two-eta.vercel.app](https://mnemo-two-eta.vercel.app/)
 
 Mnemo is a personal memory engine and AI study assistant. You feed it anything you learn — lecture notes, PDFs, YouTube videos, articles, your own scratch notes — and get it back later by just asking a question in plain language. Under the hood it's a corrective RAG agent built on LangGraph that does hybrid vector search over your own content, and it can also turn what you've ingested into flashcards and structured study guides. It's built for students and self-learners who accumulate a pile of scattered material over a semester and want one place to actually query it.
+
+---
+
+## Screenshots
+
+### Chat
+![Mnemo Chat](screenshots/chat.png)
+
+### Feed (Ingest Notes, Files & URLs)
+![Mnemo Feed](screenshots/feed.png)
+
+### Library
+![Mnemo Library](screenshots/library.png)
+
+### Flashcards
+![Mnemo Flashcards](screenshots/flashcards.png)
+
+### Key Concepts (Study Guide & Follow-up Chat)
+![Mnemo Key Concepts](screenshots/key-concepts.png)
 
 ---
 
@@ -47,7 +66,7 @@ Mnemo is a personal memory engine and AI study assistant. You feed it anything y
 Two evaluation modes, both runnable from the same script:
 
 **Auto-eval** (default) — no labeled data required:
-- Pulls chunks from Qdrant and generates one realistic question per chunk using `gpt-4o-mini`
+- Pulls chunks from Qdrant and generates one realistic question per chunk using `gemini-3.5-flash-lite`
 - Runs each question through the full LangGraph agent
 - Grades retrieval success (did the source chunk get retrieved?) and answer quality (`correct` / `partial` / `incorrect`) with LLM-as-judge
 
@@ -55,7 +74,7 @@ Two evaluation modes, both runnable from the same script:
 - 23 questions across 6 categories in [`eval/evalset.csv`](eval/evalset.csv): `specific`, `summary`, `comparison`, `multi-turn`, `no-context`, and `ambiguous`
 - Multi-turn pairs (e.g. M1a → M1b) pass the prior turn's Q&A as chat history to test follow-up reasoning
 - `no-context` questions test hallucination resistance — the agent is expected to decline rather than fabricate
-- Uses `gpt-4o` as the judge, with a separate rubric for `no-context` questions (PASS = appropriate refusal)
+- Uses `gemini-3.5-flash-lite` as the judge, with a separate rubric for `no-context` questions (PASS = appropriate refusal)
 - Prints per-category pass rates and an overall score
 
 ### Production observability
@@ -70,12 +89,12 @@ Two evaluation modes, both runnable from the same script:
 React Frontend (Vercel)
         │
         ▼
-FastAPI Backend (Railway)
+FastAPI Backend (Render)
         │
         ▼
 LangGraph CRAG Agent
         │
-        ├──▶ OpenAI API (embeddings + generation)
+        ├──▶ Gemini API (embeddings + generation)
         ├──▶ Qdrant Cloud (hybrid vector search)
         └──▶ LangSmith (tracing)
 ```
@@ -94,7 +113,7 @@ LangGraph CRAG Agent
 
 ## Technical highlights
 
-- **Hybrid search** — dense OpenAI embeddings and sparse BM25 vectors are fused with Reciprocal Rank Fusion rather than relying on semantic similarity alone, which improves recall on queries with specific keywords or terminology.
+- **Hybrid search** — dense Gemini embeddings and sparse BM25 vectors are fused with Reciprocal Rank Fusion rather than relying on semantic similarity alone, which improves recall on queries with specific keywords or terminology.
 - **Corrective RAG (CRAG) agent** — retrieval quality is graded before generation, and poor retrievals trigger automatic query rewriting instead of silently returning a weak answer.
 - **Structured outputs everywhere** — query classification, retrieval grading, flashcard generation, and study guides all use structured (schema-validated) LLM outputs instead of parsing free text.
 - **SSE streaming** — chat and study-guide follow-up responses stream token-by-token from FastAPI to the browser via Server-Sent Events and `ReadableStream`, instead of blocking on a full response.
@@ -122,7 +141,7 @@ The current production app (`backend/`, `frontend/`) builds on phase 3.
 | Layer | Technology |
 |-------|------------|
 | Frontend | React 19, Tailwind CSS, Vite — deployed on Vercel |
-| Backend | FastAPI (Python) — deployed on Railway |
+| Backend | FastAPI (Python) — deployed on Render |
 | Vector DB | Qdrant Cloud (hybrid dense + sparse search) |
 | LLM + Embeddings | Gemini API (`gemini-3.5-flash-lite`, `gemini-embedding-001`) |
 | Agent framework | LangChain, LangGraph |
