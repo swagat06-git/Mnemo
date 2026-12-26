@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react'
 import { getToken, isLoggedIn } from '../auth'
-
-const API = import.meta.env.VITE_API_URL
+import { apiUrl } from '../api'
 
 const BADGE = {
   youtube: 'bg-rose-50 text-rose-600 border-rose-100',
@@ -41,17 +40,24 @@ export default function LibraryPage() {
   const [cardState, setCardState] = useState({})
 
   useEffect(() => {
-    fetch(`${API}/library`)
-      .then(res => {
+    let cancelled = false
+    async function load() {
+      try {
+        const res = await fetch(apiUrl('/library'))
         if (!res.ok) throw new Error(`Server error ${res.status}`)
-        return res.json()
-      })
-      .then(data => {
-        setItems(data.items)
-        setTotal(data.total)
-      })
-      .catch(err => setError(err.message || 'Failed to load library.'))
-      .finally(() => setLoading(false))
+        const data = await res.json()
+        if (!cancelled) {
+          setItems(data.items)
+          setTotal(data.total)
+        }
+      } catch (err) {
+        if (!cancelled) setError(err.message || 'Failed to load library.')
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+    load()
+    return () => { cancelled = true }
   }, [])
 
   const filteredItems = items.filter(item => {
@@ -79,7 +85,7 @@ export default function LibraryPage() {
   async function confirmDelete(title) {
     setCard(title, { deleting: true, error: null })
     try {
-      const res = await fetch(`${API}/library/${encodeURIComponent(title)}`, {
+      const res = await fetch(apiUrl(`/library/${encodeURIComponent(title)}`), {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${getToken()}` },
       })

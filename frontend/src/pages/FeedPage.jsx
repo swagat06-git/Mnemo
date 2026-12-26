@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import FileTab from '../components/FileTab'
 import { getToken, isLoggedIn, login } from '../auth'
-
-const API = import.meta.env.VITE_API_URL
+import { apiUrl } from '../api'
 
 const TABS = [
   { id: 'text', label: 'Text', defaultType: 'note' },
@@ -57,7 +56,7 @@ export default function FeedPage() {
       let res
 
       if (activeTab === 'text') {
-        res = await fetch(`${API}/ingest/text`, {
+        res = await fetch(apiUrl('/ingest/text'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` },
           body: JSON.stringify({
@@ -68,7 +67,7 @@ export default function FeedPage() {
           }),
         })
       } else {
-        res = await fetch(`${API}/ingest/url`, {
+        res = await fetch(apiUrl('/ingest/url'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${getToken()}` },
           body: JSON.stringify({
@@ -289,9 +288,11 @@ function AuthOverlay({ onAuth }) {
 
   return (
     <div className="absolute inset-0 z-10 flex items-center justify-center backdrop-blur-md bg-[#E8E1EF]/45 p-4">
-      <div className="w-full max-w-sm px-8 py-9 rounded-3xl border border-white/70 shadow-lg bg-white/90 backdrop-blur-md animate-mnemo-fade-up">
+      <div className="w-full max-w-sm px-7 py-8 rounded-3xl border border-white/70 shadow-lg bg-white/90 backdrop-blur-md animate-mnemo-fade-up">
         <div className="flex flex-col items-center text-center mb-6">
-          <img src="/mnemo-logo-full.png" alt="Mnemo" className="h-20 w-auto object-contain mb-3" />
+          <div className="w-full rounded-2xl mnemo-hero-bg px-6 py-4 mb-5 flex justify-center shadow-xs">
+            <img src="/mnemo-logo-full.png" alt="Mnemo" className="h-20 w-auto object-contain" />
+          </div>
           <h2 className="text-lg font-semibold text-[#34304F]">Owner access</h2>
           <p className="text-sm text-[#777093] mt-1">Enter your password to add memories.</p>
         </div>
@@ -308,6 +309,7 @@ function AuthOverlay({ onAuth }) {
             value={password}
             onChange={e => setPassword(e.target.value)}
             placeholder="Password"
+            autoComplete="current-password"
             required
             autoFocus
             className="w-full px-4 py-2.5 rounded-xl text-sm mnemo-input"

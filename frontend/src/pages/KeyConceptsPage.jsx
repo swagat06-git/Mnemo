@@ -5,8 +5,7 @@ import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 import 'katex/dist/katex.min.css'
 import TitleSelector from '../components/TitleSelector'
-
-const API = import.meta.env.VITE_API_URL
+import { apiUrl } from '../api'
 
 export default function KeyConceptsPage() {
   const [phase, setPhase] = useState('select')
@@ -29,7 +28,7 @@ export default function KeyConceptsPage() {
     setPhase('loading')
 
     try {
-      const res = await fetch(`${API}/concepts`, {
+      const res = await fetch(apiUrl('/concepts'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ titles: selectedTitles }),
@@ -65,7 +64,7 @@ export default function KeyConceptsPage() {
     const chatHistory = [...messages, userMsg].map(m => ({ role: m.role, content: m.content }))
 
     try {
-      const res = await fetch(`${API}/concepts/chat/stream`, {
+      const res = await fetch(apiUrl('/concepts/chat/stream'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question, context, chat_history: chatHistory }),

@@ -1,6 +1,5 @@
 import { useState, useEffect, useMemo } from 'react'
-
-const API = import.meta.env.VITE_API_URL
+import { apiUrl } from '../api'
 
 const BADGE = {
   youtube: 'bg-rose-50 text-rose-600 border-rose-100',
@@ -25,14 +24,21 @@ export default function TitleSelector({ actionLabel, onAction, disabled }) {
   const [filterTag, setFilterTag] = useState('all')
 
   useEffect(() => {
-    fetch(`${API}/library/titles`)
-      .then(r => {
-        if (!r.ok) throw new Error(`Server error ${r.status}`)
-        return r.json()
-      })
-      .then(data => setTitles(data.titles || []))
-      .catch(e => setError(e.message || 'Failed to load titles.'))
-      .finally(() => setLoading(false))
+    let cancelled = false
+    async function load() {
+      try {
+        const res = await fetch(apiUrl('/library/titles'))
+        if (!res.ok) throw new Error(`Server error ${res.status}`)
+        const data = await res.json()
+        if (!cancelled) setTitles(data.titles || [])
+      } catch (e) {
+        if (!cancelled) setError(e.message || 'Failed to load titles.')
+      } finally {
+        if (!cancelled) setLoading(false)
+      }
+    }
+    load()
+    return () => { cancelled = true }
   }, [])
 
   const contentTypes = useMemo(() => {

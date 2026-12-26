@@ -4,8 +4,7 @@ import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 import 'katex/dist/katex.min.css'
-
-const API = import.meta.env.VITE_API_URL
+import { apiUrl } from '../api'
 
 export default function ChatPage({ conversation, onNewConversation, onUpdateConversation }) {
   const [input, setInput] = useState('')
@@ -59,7 +58,7 @@ export default function ChatPage({ conversation, onNewConversation, onUpdateConv
     setError(null)
 
     try {
-      const res = await fetch(`${API}/chat/stream`, {
+      const res = await fetch(apiUrl('/chat/stream'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ question, chat_history: chatHistory }),

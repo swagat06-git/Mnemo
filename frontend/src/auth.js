@@ -1,3 +1,5 @@
+import { apiUrl } from './api'
+
 const TOKEN_KEY = 'mnemo_token'
 
 export function getToken() {
@@ -13,8 +15,7 @@ export function logout() {
 }
 
 export async function login(password) {
-  const API = import.meta.env.VITE_API_URL
-  const res = await fetch(`${API}/login`, {
+  const res = await fetch(apiUrl('/login'), {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ password }),

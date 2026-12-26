@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import TitleSelector from '../components/TitleSelector'
-
-const API = import.meta.env.VITE_API_URL
+import { apiUrl } from '../api'
 
 export default function FlashcardsPage() {
   const [phase, setPhase] = useState('select')
@@ -16,7 +15,7 @@ export default function FlashcardsPage() {
     setPhase('loading')
 
     try {
-      const res = await fetch(`${API}/flashcards`, {
+      const res = await fetch(apiUrl('/flashcards'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ titles: selectedTitles, num_cards: 12 }),

@@ -1,7 +1,7 @@
 import { useState, useRef, useCallback } from 'react'
 import { getToken } from '../auth'
+import { apiUrl } from '../api'
 
-const API = import.meta.env.VITE_API_URL
 const ACCEPTED_EXTENSIONS = ['pdf', 'docx']
 
 function cleanFilename(filename) {
@@ -114,7 +114,7 @@ export default function FileTab() {
     fd.append('content_type', contentType.trim() || 'lecture')
     if (collection.trim()) fd.append('collection', collection.trim())
 
-    const res = await fetch(`${API}/ingest/file`, {
+    const res = await fetch(apiUrl('/ingest/file'), {
       method: 'POST',
       headers: { Authorization: `Bearer ${getToken()}` },
       body: fd,
