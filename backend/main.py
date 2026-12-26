@@ -27,7 +27,7 @@ app = FastAPI(title="Engram API", version="2.0.0")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "https://engram-livid.vercel.app"],
+    allow_origins=["http://localhost:3000", "https://mnemo-two-eta.vercel.app"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
