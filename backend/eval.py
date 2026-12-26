@@ -16,8 +16,8 @@ load_dotenv()
 
 MAX_CHUNKS      = 20
 MIN_CHUNK_CHARS = 100
-GRADER_MODEL    = "gemini-2.5-flash"
-JUDGE_MODEL     = "gemini-2.5-flash"
+GRADER_MODEL    = "gemini-3.5-flash-lite"
+JUDGE_MODEL     = "gemini-3.5-flash-lite"
 
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
 

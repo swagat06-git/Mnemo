@@ -20,7 +20,7 @@ EMBEDDING_MODEL = "models/gemini-embedding-001"
 SPARSE_MODEL       = "Qdrant/bm25"
 DENSE_VECTOR_NAME  = "dense"
 SPARSE_VECTOR_NAME = "sparse"
-CHAT_MODEL      = "gemini-2.5-flash"
+CHAT_MODEL      = "gemini-3.5-flash-lite"
 TOP_K           = 5
 MAX_RETRIES     = 2
 

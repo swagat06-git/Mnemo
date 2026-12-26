@@ -118,13 +118,13 @@ class ConceptsChatRequest(BaseModel):
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
 
 study_llm = ChatGoogleGenerativeAI(
-    model="gemini-2.5-flash",
+    model="gemini-3.5-flash-lite",
     temperature=0.3,
     google_api_key=GEMINI_API_KEY,
 )
 
 study_streaming_llm = ChatGoogleGenerativeAI(
-    model="gemini-2.5-flash",
+    model="gemini-3.5-flash-lite",
     temperature=0.3,
     google_api_key=GEMINI_API_KEY,
 )

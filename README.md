@@ -23,7 +23,7 @@ Mnemo is a personal memory engine and AI study assistant. You feed it anything y
 - Upload PDFs and Word documents, including bulk upload with per-file progress
 - Web article URLs, auto-scraped
 - YouTube URLs, transcript extracted automatically
-- Auto-tagging: `gemini-2.5-flash` generates 3-6 topic tags per document at ingest time
+- Auto-tagging: `gemini-3.5-flash-lite` generates 3-6 topic tags per document at ingest time
 - Collection grouping to organize documents by module or topic (e.g. `cs2109`)
 
 ### Intelligent retrieval
@@ -124,7 +124,7 @@ The current production app (`backend/`, `frontend/`) builds on phase 3.
 | Frontend | React 19, Tailwind CSS, Vite — deployed on Vercel |
 | Backend | FastAPI (Python) — deployed on Railway |
 | Vector DB | Qdrant Cloud (hybrid dense + sparse search) |
-| LLM + Embeddings | Gemini API (`gemini-2.5-flash`, `gemini-embedding-001`) |
+| LLM + Embeddings | Gemini API (`gemini-3.5-flash-lite`, `gemini-embedding-001`) |
 | Agent framework | LangChain, LangGraph |
 | Observability | LangSmith |
 | Local dev | Docker (Qdrant) |
