@@ -16,7 +16,7 @@ Mnemo is a personal memory engine and AI study assistant. You feed it anything y
 
 ---
 
-## Screenshots
+## Feature Evidence
 
 ### Chat
 ![Mnemo Chat](screenshots/chat.png)
