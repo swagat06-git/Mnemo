@@ -4,7 +4,7 @@ import csv
 import argparse
 from collections import defaultdict
 from dotenv import load_dotenv
-from langchain_openai import ChatOpenAI
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
@@ -16,19 +16,21 @@ load_dotenv()
 
 MAX_CHUNKS      = 20
 MIN_CHUNK_CHARS = 100
-GRADER_MODEL    = "gpt-4o-mini"
-JUDGE_MODEL     = "gpt-4o"
+GRADER_MODEL    = "gemini-2.5-flash"
+JUDGE_MODEL     = "gemini-2.5-flash"
 
-grader_llm = ChatOpenAI(
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+
+grader_llm = ChatGoogleGenerativeAI(
     model=GRADER_MODEL,
     temperature=0,
-    api_key=os.getenv("OPENAI_API_KEY"),
+    google_api_key=GEMINI_API_KEY,
 )
 
-judge_llm = ChatOpenAI(
+judge_llm = ChatGoogleGenerativeAI(
     model=JUDGE_MODEL,
     temperature=0,
-    api_key=os.getenv("OPENAI_API_KEY")
+    google_api_key=GEMINI_API_KEY,
 )
 
 GOLDEN_CSV = os.path.join(os.path.dirname(__file__), "..", "eval", "evalset.csv")
@@ -319,11 +321,11 @@ def main():
     args = parser.parse_args()
 
     if args.golden:
-        print("\n=== Engram Golden Set Evaluation ===\n")
+        print("\n=== Mnemo Golden Set Evaluation ===\n")
         run_golden_eval()
         return
     
-    print("\n=== Engram RAG Evaluation Pipeline ===\n")
+    print("\n=== Mnemo RAG Evaluation Pipeline ===\n")
 
     print("[Step 1] Pulling chunks from Qdrant...")
     chunks = pull_chunks()

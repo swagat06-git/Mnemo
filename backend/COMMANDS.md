@@ -1,4 +1,4 @@
-# Engram — Commands Reference
+# Mnemo — Commands Reference
 
 ## 1. Docker (Qdrant)
 

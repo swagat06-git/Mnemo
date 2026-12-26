@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from typing_extensions import TypedDict
 from pydantic import BaseModel
 from langgraph.graph import StateGraph, END
-from langchain_openai import OpenAIEmbeddings, ChatOpenAI
+from langchain_google_genai import GoogleGenerativeAIEmbeddings, ChatGoogleGenerativeAI
 from langchain_qdrant import QdrantVectorStore, FastEmbedSparse, RetrievalMode
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
@@ -15,12 +15,12 @@ load_dotenv()
 
 QDRANT_HOST     = os.getenv("QDRANT_HOST", "localhost")
 QDRANT_PORT     = int(os.getenv("QDRANT_PORT", 6333))
-COLLECTION_NAME = "engram"
-EMBEDDING_MODEL = "text-embedding-3-small"
+COLLECTION_NAME = "mnemo"
+EMBEDDING_MODEL = "models/gemini-embedding-001"
 SPARSE_MODEL       = "Qdrant/bm25"
 DENSE_VECTOR_NAME  = "dense"
 SPARSE_VECTOR_NAME = "sparse"
-CHAT_MODEL      = "gpt-4o-mini"
+CHAT_MODEL      = "gemini-2.5-flash"
 TOP_K           = 5
 MAX_RETRIES     = 2
 
@@ -37,7 +37,7 @@ GENERATION_STYLE_BY_QUERY_TYPE = {
 }
 
 GENERATE_PROMPT = ChatPromptTemplate.from_template("""
-You are Engram, a personal memory assistant.
+You are Mnemo, a personal memory assistant.
 Use the conversation history below to understand context from earlier turns (e.g. "that", "it", "the one you mentioned").
 Answer the user's question using the context provided below as your primary source.
 {style_instruction}
@@ -59,6 +59,8 @@ QUESTION:
 
 ANSWER:""")
 
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+
 qdrant_client = QdrantClient(
     url=os.getenv("QDRANT_URL"),
     api_key=os.getenv("QDRANT_API_KEY"),
@@ -66,22 +68,21 @@ qdrant_client = QdrantClient(
 
 sparse_embeddings = FastEmbedSparse(model_name=SPARSE_MODEL)
 
-embeddings = OpenAIEmbeddings(
+embeddings = GoogleGenerativeAIEmbeddings(
     model=EMBEDDING_MODEL,
-    api_key=os.getenv("OPENAI_API_KEY")
+    google_api_key=GEMINI_API_KEY,
 )
 
-llm = ChatOpenAI(
+llm = ChatGoogleGenerativeAI(
     model=CHAT_MODEL,
     temperature=0.2,
-    api_key=os.getenv("OPENAI_API_KEY")
+    google_api_key=GEMINI_API_KEY,
 )
 
-streaming_llm = ChatOpenAI(
+streaming_llm = ChatGoogleGenerativeAI(
     model=CHAT_MODEL,
     temperature=0.2,
-    api_key=os.getenv("OPENAI_API_KEY"),
-    streaming=True,
+    google_api_key=GEMINI_API_KEY,
 )
 
 class QueryClassification(BaseModel):
@@ -376,8 +377,14 @@ def stream_agent(question: str, filter_type: str = None, collection: str = None,
         style_instruction=style_instruction,
         )
         for chunk in streaming_llm.stream(prompt_value):
-            if chunk.content:
-                yield ("token", chunk.content)
+            content = chunk.content
+            if isinstance(content, list):
+                content = "".join(
+                    part.get("text", "") if isinstance(part, dict) else str(part)
+                    for part in content
+                )
+            if content:
+                yield ("token", content)
 
     yield ("done", {
             "sources":         sources,

@@ -2,7 +2,7 @@ import os
 from datetime import datetime, timezone
 from dotenv import load_dotenv
 
-from langchain_openai import OpenAIEmbeddings, ChatOpenAI
+from langchain_google_genai import GoogleGenerativeAIEmbeddings, ChatGoogleGenerativeAI
 from langchain_qdrant import QdrantVectorStore, FastEmbedSparse, RetrievalMode
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_core.documents import Document
@@ -21,16 +21,17 @@ load_dotenv()
 
 QDRANT_HOST     = os.getenv("QDRANT_HOST", "localhost")
 QDRANT_PORT     = int(os.getenv("QDRANT_PORT", 6333))
-COLLECTION_NAME = "engram"
-EMBEDDING_MODEL = "text-embedding-3-small"
-TAG_MODEL      = "gpt-4o-mini"
+COLLECTION_NAME = "mnemo"
+EMBEDDING_MODEL = "models/gemini-embedding-001"
+TAG_MODEL      = "gemini-2.5-flash"
 TAG_CHAR_LIMIT = 1000
-VECTOR_SIZE     = 1536
 SPARSE_MODEL       = "Qdrant/bm25"
 DENSE_VECTOR_NAME  = "dense"
 SPARSE_VECTOR_NAME = "sparse"
 CHUNK_SIZE      = 2000
 CHUNK_OVERLAP   = 200
+
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
 
 qdrant_client = QdrantClient(
     url=os.getenv("QDRANT_URL"),
@@ -40,15 +41,15 @@ qdrant_client = QdrantClient(
 sparse_embeddings = FastEmbedSparse(model_name=SPARSE_MODEL)
 
 
-embeddings = OpenAIEmbeddings(
+embeddings = GoogleGenerativeAIEmbeddings(
     model=EMBEDDING_MODEL,
-    api_key=os.getenv("OPENAI_API_KEY")
+    google_api_key=GEMINI_API_KEY,
 )
 
-tag_llm = ChatOpenAI(
+tag_llm = ChatGoogleGenerativeAI(
     model=TAG_MODEL,
     temperature=0.3,
-    api_key=os.getenv("OPENAI_API_KEY"),
+    google_api_key=GEMINI_API_KEY,
 )
 
 TAG_PROMPT = ChatPromptTemplate.from_template("""
@@ -105,10 +106,11 @@ def ensure_collection():
             "re-ingest your documents."
         )
         qdrant_client.delete_collection(COLLECTION_NAME)
+    vector_size = len(embeddings.embed_query("dimension check"))
     qdrant_client.create_collection(
         collection_name=COLLECTION_NAME,
         vectors_config={
-            DENSE_VECTOR_NAME: VectorParams(size=VECTOR_SIZE, distance=Distance.COSINE)
+            DENSE_VECTOR_NAME: VectorParams(size=vector_size, distance=Distance.COSINE)
         },
         sparse_vectors_config={
             SPARSE_VECTOR_NAME: SparseVectorParams(

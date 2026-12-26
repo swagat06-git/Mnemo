@@ -12,7 +12,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-from langchain_openai import ChatOpenAI
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
 
@@ -23,7 +23,7 @@ from agent import run_agent, stream_agent
 from auth import create_login_route, verify_jwt
 from rate_limit import rate_limit
 
-app = FastAPI(title="Engram API", version="2.0.0")
+app = FastAPI(title="Mnemo API", version="2.0.0")
 
 app.add_middleware(
     CORSMiddleware,
@@ -115,17 +115,18 @@ class ConceptsChatRequest(BaseModel):
 
 # ── LLMs for study features ────────────────────────────────────────────────────
 
-study_llm = ChatOpenAI(
-    model="gpt-4o-mini",
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("GOOGLE_API_KEY")
+
+study_llm = ChatGoogleGenerativeAI(
+    model="gemini-2.5-flash",
     temperature=0.3,
-    api_key=os.getenv("OPENAI_API_KEY"),
+    google_api_key=GEMINI_API_KEY,
 )
 
-study_streaming_llm = ChatOpenAI(
-    model="gpt-4o-mini",
+study_streaming_llm = ChatGoogleGenerativeAI(
+    model="gemini-2.5-flash",
     temperature=0.3,
-    api_key=os.getenv("OPENAI_API_KEY"),
-    streaming=True,
+    google_api_key=GEMINI_API_KEY,
 )
 
 # ── Shared helper ──────────────────────────────────────────────────────────────
@@ -523,8 +524,14 @@ ANSWER:""")
 
     try:
         for chunk in study_streaming_llm.stream(prompt_value):
-            if chunk.content:
-                yield f"data: {json.dumps({'type': 'token', 'content': chunk.content})}\n\n"
+            content = chunk.content
+            if isinstance(content, list):
+                content = "".join(
+                    part.get("text", "") if isinstance(part, dict) else str(part)
+                    for part in content
+                )
+            if content:
+                yield f"data: {json.dumps({'type': 'token', 'content': content})}\n\n"
         yield f"data: {json.dumps({'type': 'done'})}\n\n"
     except Exception as e:
         yield f"data: {json.dumps({'type': 'error', 'detail': str(e)})}\n\n"

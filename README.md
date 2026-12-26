@@ -1,4 +1,4 @@
-# Engram
+# Mnemo
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
@@ -12,7 +12,7 @@
 
 **Live demo:** [mnemo-two-eta.vercel.app](https://mnemo-two-eta.vercel.app/)
 
-Engram is a personal memory engine and AI study assistant. You feed it anything you learn — lecture notes, PDFs, YouTube videos, articles, your own scratch notes — and get it back later by just asking a question in plain language. Under the hood it's a corrective RAG agent built on LangGraph that does hybrid vector search over your own content, and it can also turn what you've ingested into flashcards and structured study guides. It's built for students and self-learners who accumulate a pile of scattered material over a semester and want one place to actually query it.
+Mnemo is a personal memory engine and AI study assistant. You feed it anything you learn — lecture notes, PDFs, YouTube videos, articles, your own scratch notes — and get it back later by just asking a question in plain language. Under the hood it's a corrective RAG agent built on LangGraph that does hybrid vector search over your own content, and it can also turn what you've ingested into flashcards and structured study guides. It's built for students and self-learners who accumulate a pile of scattered material over a semester and want one place to actually query it.
 
 ---
 
@@ -23,11 +23,11 @@ Engram is a personal memory engine and AI study assistant. You feed it anything 
 - Upload PDFs and Word documents, including bulk upload with per-file progress
 - Web article URLs, auto-scraped
 - YouTube URLs, transcript extracted automatically
-- Auto-tagging: `gpt-4o-mini` generates 3-6 topic tags per document at ingest time
+- Auto-tagging: `gemini-2.5-flash` generates 3-6 topic tags per document at ingest time
 - Collection grouping to organize documents by module or topic (e.g. `cs2109`)
 
 ### Intelligent retrieval
-- Hybrid search: dense vectors (`text-embedding-3-small`, 1536-dim, cosine) fused with sparse BM25 (FastEmbed) via Reciprocal Rank Fusion
+- Hybrid search: dense vectors (`gemini-embedding-001`, cosine) fused with sparse BM25 (FastEmbed) via Reciprocal Rank Fusion
 - Corrective RAG: automatic query rewriting when retrieval quality grades as poor
 - Metadata filtering by content type, collection, and tags
 - Multi-turn conversation memory, with history passed to every agent node
@@ -105,7 +105,7 @@ LangGraph CRAG Agent
 
 ## Build phases
 
-Engram was built in three phases, each preserved in its own folder in the repo to show the evolution of the system:
+Mnemo was built in three phases, each preserved in its own folder in the repo to show the evolution of the system:
 
 | Phase | Folder | Description |
 |-------|--------|-------------|
@@ -124,7 +124,7 @@ The current production app (`backend/`, `frontend/`) builds on phase 3.
 | Frontend | React 19, Tailwind CSS, Vite — deployed on Vercel |
 | Backend | FastAPI (Python) — deployed on Railway |
 | Vector DB | Qdrant Cloud (hybrid dense + sparse search) |
-| LLM + Embeddings | OpenAI API (`gpt-4o-mini`, `text-embedding-3-small`) |
+| LLM + Embeddings | Gemini API (`gemini-2.5-flash`, `gemini-embedding-001`) |
 | Agent framework | LangChain, LangGraph |
 | Observability | LangSmith |
 | Local dev | Docker (Qdrant) |
@@ -142,12 +142,12 @@ The current production app (`backend/`, `frontend/`) builds on phase 3.
 ### Environment variables
 
 ```
-OPENAI_API_KEY=
+GEMINI_API_KEY=
 QDRANT_URL=
 QDRANT_API_KEY=
 LANGCHAIN_TRACING_V2=true
 LANGCHAIN_API_KEY=
-LANGCHAIN_PROJECT=engram
+LANGCHAIN_PROJECT=mnemo
 VITE_API_URL=          # frontend only
 ```
 
