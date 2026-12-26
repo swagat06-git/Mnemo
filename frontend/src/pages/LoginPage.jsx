@@ -4,8 +4,8 @@ import { login } from '../auth'
 
 export default function LoginPage() {
   const [password, setPassword] = useState('')
-  const [loading, setLoading]   = useState(false)
-  const [error, setError]       = useState(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState(null)
   const navigate = useNavigate()
   const location = useLocation()
   const from = location.state?.from || '/feed'
@@ -25,18 +25,28 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="h-full bg-white flex items-center justify-center">
-      <div className="w-full max-w-sm px-8 py-10 rounded-2xl border border-gray-100 shadow-sm">
-        <div className="flex items-center gap-2.5 mb-8">
-          <img src="/Engram-Logo.png" alt="Engram logo" className="w-7 h-7 rounded-lg object-cover flex-shrink-0" />
-          <span className="font-semibold text-slate-800 text-base tracking-tight">Engram</span>
+    <div className="relative h-full mnemo-hero-bg flex items-center justify-center p-6 overflow-y-auto">
+      {/* Subtle ambient glow & particles */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="absolute -top-24 -left-24 w-80 h-80 rounded-full bg-white/25 blur-3xl" />
+        <div className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-[#C2C9ED]/40 blur-3xl" />
+      </div>
+
+      <div className="relative w-full max-w-sm px-8 py-9 rounded-3xl bg-white/88 backdrop-blur-md border border-white/70 shadow-lg animate-mnemo-fade-up">
+        <div className="flex flex-col items-center text-center mb-7">
+          <img
+            src="/mnemo-logo-full.png"
+            alt="Mnemo"
+            className="h-24 w-auto object-contain mb-3 animate-mnemo-float"
+          />
+          <h1 className="text-xl font-semibold text-[#34304F] tracking-tight">Owner access</h1>
+          <p className="text-sm text-[#777093] mt-1">
+            Enter your password to add or manage memories.
+          </p>
         </div>
 
-        <h1 className="text-xl font-bold text-slate-800 mb-1">Owner access</h1>
-        <p className="text-sm text-slate-400 mb-6">Enter your password to add or delete memories.</p>
-
         {error && (
-          <div className="mb-4 rounded-lg px-3 py-2.5 text-sm border bg-red-50 border-red-200 text-red-600">
+          <div className="mb-4 rounded-xl px-3.5 py-2.5 text-sm border bg-red-50/90 border-red-200 text-red-600">
             {error}
           </div>
         )}
@@ -49,12 +59,12 @@ export default function LoginPage() {
             placeholder="Password"
             required
             autoFocus
-            className="w-full px-3.5 py-2.5 rounded-lg border border-gray-200 text-sm text-slate-700 placeholder-slate-400 outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50 transition-all"
+            className="w-full px-4 py-2.5 rounded-xl text-sm mnemo-input"
           />
           <button
             type="submit"
             disabled={loading || !password}
-            className="w-full py-2.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 disabled:bg-slate-200 disabled:cursor-not-allowed text-white disabled:text-slate-400 text-sm font-semibold transition-colors"
+            className="w-full py-2.5 rounded-xl text-sm font-semibold mnemo-btn-primary"
           >
             {loading ? 'Signing in…' : 'Sign in'}
           </button>

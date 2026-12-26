@@ -47,7 +47,11 @@ export default function ChatPage({ conversation, onNewConversation, onUpdateConv
     onUpdateConversation(convId, conv => ({
       ...conv,
       title: conv.messages.length === 0 ? question.slice(0, 42) : conv.title,
-      messages: [...conv.messages, userMessage, { role: 'assistant', content: '', streaming: true, sources: [], startedAt: Date.now() }],
+      messages: [
+        ...conv.messages,
+        userMessage,
+        { role: 'assistant', content: '', streaming: true, sources: [], startedAt: Date.now() },
+      ],
     }))
 
     setInput('')
@@ -82,22 +86,22 @@ export default function ChatPage({ conversation, onNewConversation, onUpdateConv
 
           if (json.type === 'token') {
             onUpdateConversation(convId, conv => {
-              const messages = [...conv.messages]
-              const last = messages[messages.length - 1]
-              messages[messages.length - 1] = { ...last, content: last.content + json.content }
-              return { ...conv, messages }
+              const msgs = [...conv.messages]
+              const last = msgs[msgs.length - 1]
+              msgs[msgs.length - 1] = { ...last, content: last.content + json.content }
+              return { ...conv, messages: msgs }
             })
           } else if (json.type === 'done') {
             onUpdateConversation(convId, conv => {
-              const messages = [...conv.messages]
-              const last = messages[messages.length - 1]
-              messages[messages.length - 1] = {
+              const msgs = [...conv.messages]
+              const last = msgs[msgs.length - 1]
+              msgs[msgs.length - 1] = {
                 ...last,
                 streaming: false,
                 sources: json.sources || [],
                 elapsedMs: Date.now() - (last.startedAt || Date.now()),
               }
-              return { ...conv, messages }
+              return { ...conv, messages: msgs }
             })
           } else if (json.type === 'error') {
             throw new Error(json.detail || 'Stream error')
@@ -107,10 +111,10 @@ export default function ChatPage({ conversation, onNewConversation, onUpdateConv
     } catch (err) {
       setError(err.message || 'Something went wrong. Please try again.')
       onUpdateConversation(convId, conv => {
-        const messages = [...conv.messages]
-        const last = messages[messages.length - 1]
-        if (last?.streaming) messages[messages.length - 1] = { ...last, streaming: false }
-        return { ...conv, messages }
+        const msgs = [...conv.messages]
+        const last = msgs[msgs.length - 1]
+        if (last?.streaming) msgs[msgs.length - 1] = { ...last, streaming: false }
+        return { ...conv, messages: msgs }
       })
     } finally {
       setLoading(false)
@@ -125,19 +129,26 @@ export default function ChatPage({ conversation, onNewConversation, onUpdateConv
     }
   }
 
+  function handleSelectPrompt(promptText) {
+    setInput(promptText)
+    inputRef.current?.focus()
+  }
+
   return (
-    <div className="flex flex-col h-full bg-white">
+    <div className="flex flex-col h-full mnemo-ambient-bg">
       {/* Header */}
-      <div className="flex-shrink-0 border-b border-gray-100 px-6 py-4">
-        <h1 className="text-sm font-semibold text-slate-700">
-          {conversation?.title || 'Chat with Engram'}
+      <div className="flex-shrink-0 border-b border-[#E8E1EF] bg-white/75 backdrop-blur-md px-6 py-4">
+        <h1 className="text-sm font-semibold text-[#34304F]">
+          {conversation?.title || 'Chat with Mnemo'}
         </h1>
-        <p className="text-xs text-slate-400 mt-0.5">Ask anything from your saved memories</p>
+        <p className="text-xs text-[#777093] mt-0.5">Ask anything from your saved memories</p>
       </div>
 
       {/* Messages */}
-      <div className="flex-1 overflow-y-auto px-6 py-6 space-y-6">
-        {messages.length === 0 && !loading && <EmptyState />}
+      <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-6 space-y-6">
+        {messages.length === 0 && !loading && (
+          <EmptyState onSelectPrompt={handleSelectPrompt} />
+        )}
 
         {messages.map((msg, i) =>
           msg.role === 'user' ? (
@@ -155,7 +166,7 @@ export default function ChatPage({ conversation, onNewConversation, onUpdateConv
 
         {error && (
           <div className="flex justify-center">
-            <div className="bg-red-50 border border-red-200 text-red-600 text-sm rounded-xl px-4 py-3 max-w-md">
+            <div className="bg-red-50/90 border border-red-200 text-red-600 text-sm rounded-2xl px-4 py-3 max-w-md shadow-xs">
               {error}
             </div>
           </div>
@@ -165,57 +176,98 @@ export default function ChatPage({ conversation, onNewConversation, onUpdateConv
       </div>
 
       {/* Input bar */}
-      <div className="flex-shrink-0 border-t border-gray-100 px-6 py-4">
-        <div className="flex items-end gap-3 bg-gray-50 rounded-2xl border border-gray-200 px-4 py-3 focus-within:border-indigo-300 focus-within:ring-2 focus-within:ring-indigo-50 transition-all">
-          <textarea
-            ref={inputRef}
-            value={input}
-            onChange={e => setInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder="Ask Engram something..."
-            rows={1}
-            className="flex-1 bg-transparent resize-none outline-none text-sm text-slate-700 placeholder-slate-400"
-            style={{ maxHeight: '8rem', overflowY: 'auto' }}
-          />
-          <button
-            onClick={handleSend}
-            disabled={!input.trim() || loading}
-            className="flex-shrink-0 w-8 h-8 rounded-xl bg-indigo-500 hover:bg-indigo-600 disabled:bg-slate-200 disabled:cursor-not-allowed flex items-center justify-center transition-colors"
-          >
-            <svg
-              className={`w-4 h-4 ${!input.trim() || loading ? 'text-slate-400' : 'text-white'}`}
-              fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}
+      <div className="flex-shrink-0 border-t border-[#E8E1EF] bg-white/75 backdrop-blur-md px-4 sm:px-6 py-4">
+        <div className="max-w-3xl mx-auto">
+          <div className="flex items-end gap-3 mnemo-input rounded-2xl px-4 py-3">
+            <textarea
+              ref={inputRef}
+              value={input}
+              onChange={e => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="Ask Mnemo something..."
+              rows={1}
+              className="flex-1 bg-transparent resize-none outline-none text-sm text-[#34304F] placeholder-[#9A93B2]"
+              style={{ maxHeight: '8rem', overflowY: 'auto' }}
+            />
+            <button
+              type="button"
+              onClick={handleSend}
+              disabled={!input.trim() || loading}
+              aria-label="Send message"
+              className="flex-shrink-0 w-9 h-9 rounded-xl mnemo-btn-primary flex items-center justify-center"
             >
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
-            </svg>
-          </button>
+              <svg
+                className="w-4 h-4"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+                strokeWidth={2}
+              >
+                <path strokeLinecap="round" strokeLinejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8" />
+              </svg>
+            </button>
+          </div>
+          <p className="text-[11px] text-[#777093]/75 text-center mt-2">
+            Enter to send &middot; Shift+Enter for new line
+          </p>
         </div>
-        <p className="text-xs text-slate-300 text-center mt-2">
-          Enter to send &middot; Shift+Enter for new line
-        </p>
       </div>
     </div>
   )
 }
 
-function EmptyState() {
+const SAMPLE_PROMPTS = [
+  'Summarize my recent lecture notes',
+  'What key concepts should I review today?',
+  'Connect ideas across my saved articles',
+]
+
+function EmptyState({ onSelectPrompt }) {
   return (
-    <div className="flex flex-col items-center justify-center h-full min-h-64 text-center px-8 pt-20">
-      <div className="w-28 h-28 rounded-2xl bg-indigo-50 flex items-center justify-center mb-4 overflow-hidden">
-        <img src="/Engram-Logo.png" alt="Engram logo" className="w-18 h-18 object-cover" />
+    <div className="flex flex-col items-center justify-center min-h-[24rem] py-8 px-4 animate-mnemo-fade-up">
+      <div className="relative w-full max-w-xl rounded-3xl mnemo-hero-bg px-6 sm:px-10 py-10 text-center overflow-hidden border border-white/60 shadow-md">
+        {/* Ambient decorative lighting & subtle particles */}
+        <div className="pointer-events-none absolute -top-16 -left-16 w-48 h-48 rounded-full bg-white/25 blur-2xl" />
+        <div className="pointer-events-none absolute -bottom-16 -right-16 w-56 h-56 rounded-full bg-[#C2C9ED]/35 blur-2xl" />
+        <span className="pointer-events-none absolute top-7 left-10 w-1.5 h-1.5 rounded-full bg-white/70" />
+        <span className="pointer-events-none absolute top-14 right-14 w-2 h-2 rounded-full bg-white/55" />
+        <span className="pointer-events-none absolute bottom-10 left-16 w-1.5 h-1.5 rounded-full bg-white/60" />
+
+        <div className="relative flex flex-col items-center">
+          <img
+            src="/mnemo-logo-full.png"
+            alt="Mnemo"
+            className="h-28 sm:h-32 w-auto object-contain mb-4 animate-mnemo-float"
+          />
+          <h2 className="text-xl sm:text-2xl font-semibold text-white tracking-tight mb-2">
+            What&apos;s on your mind?
+          </h2>
+          <p className="text-sm text-white/90 max-w-md leading-relaxed mb-6">
+            Ask Mnemo anything from your saved memories — lecture notes, articles, PDFs, or videos you&apos;ve ingested.
+          </p>
+
+          <div className="flex flex-wrap justify-center gap-2">
+            {SAMPLE_PROMPTS.map(prompt => (
+              <button
+                key={prompt}
+                type="button"
+                onClick={() => onSelectPrompt(prompt)}
+                className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-white/85 hover:bg-white text-[#34304F] border border-white/70 shadow-xs transition-all hover:-translate-y-0.5"
+              >
+                {prompt}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
-      <h2 className="text-lg font-semibold text-slate-700 mb-2">What's on your mind?</h2>
-      <p className="text-sm text-slate-400 max-w-xs leading-relaxed">
-        Ask Engram anything from your saved memories — notes, articles, videos, or anything you've ingested.
-      </p>
     </div>
   )
 }
 
 function UserMessage({ content }) {
   return (
-    <div className="flex justify-end">
-      <div className="max-w-xl bg-indigo-500 text-white rounded-2xl rounded-tr-md px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap">
+    <div className="flex justify-end max-w-3xl mx-auto w-full">
+      <div className="max-w-xl bg-gradient-to-br from-[#9880BE] to-[#7E8FD8] text-white rounded-2xl rounded-tr-md px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap shadow-sm">
         {content}
       </div>
     </div>
@@ -224,32 +276,34 @@ function UserMessage({ content }) {
 
 function AssistantMessage({ content, sources, streaming, elapsedMs }) {
   return (
-    <div className="flex justify-start">
+    <div className="flex justify-start max-w-3xl mx-auto w-full">
       <div className="max-w-2xl space-y-2.5">
         <div className="flex items-start gap-3">
-          <div className="w-7 h-7 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 mt-0.5 overflow-hidden">
-            <img src="/Engram-Logo.png" alt="Engram" className="w-5 h-5 object-cover" />
+          <div className="w-8 h-8 rounded-full bg-white/90 border border-[#E8E1EF] flex items-center justify-center flex-shrink-0 mt-0.5 overflow-hidden shadow-xs">
+            <img src="/mnemo-symbol.png" alt="Mnemo" className="w-6 h-6 object-contain" />
           </div>
-          <div className="bg-white border border-gray-100 rounded-2xl rounded-tl-md px-4 py-3 text-sm text-slate-700 leading-relaxed shadow-sm markdown-body">
-            <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{content}</ReactMarkdown>
+          <div className="mnemo-card rounded-2xl rounded-tl-md px-4 py-3 text-sm text-[#34304F] leading-relaxed markdown-body">
+            <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>
+              {content}
+            </ReactMarkdown>
             {streaming && (
               <span className="inline-flex gap-1 items-center ml-1 align-middle">
-                <span className="w-1.5 h-1.5 bg-indigo-300 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-                <span className="w-1.5 h-1.5 bg-indigo-300 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-                <span className="w-1.5 h-1.5 bg-indigo-300 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
+                <span className="w-1.5 h-1.5 bg-[#BBAACD] rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
+                <span className="w-1.5 h-1.5 bg-[#C5B0CF] rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
+                <span className="w-1.5 h-1.5 bg-[#AEB9E5] rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
               </span>
             )}
           </div>
         </div>
 
         {typeof elapsedMs === 'number' && (
-          <p className="ml-10 text-xs text-slate-300">
+          <p className="ml-11 text-xs text-[#777093]">
             {streaming ? 'Thinking' : 'Responded in'} {(elapsedMs / 1000).toFixed(1)}s
           </p>
         )}
 
         {sources && sources.length > 0 && (
-          <div className="ml-10 flex flex-wrap gap-2">
+          <div className="ml-11 flex flex-wrap gap-2">
             {sources.map((source, i) => (
               <SourceChip key={i} source={source} index={i} />
             ))}
@@ -269,30 +323,11 @@ function SourceChip({ source, index }) {
   return (
     <div
       title={source.text}
-      className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-indigo-50 border border-indigo-100 text-indigo-700 rounded-full text-xs font-medium cursor-default hover:bg-indigo-100 transition-colors"
+      className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white/85 border border-[#E8E1EF] text-[#34304F] rounded-full text-xs font-medium cursor-default hover:bg-[#F3F1F7] transition-colors shadow-2xs"
     >
       <span>{emoji}</span>
       <span className="truncate max-w-28">{title}</span>
-      <span className="text-indigo-400 font-normal">{score}%</span>
-    </div>
-  )
-}
-
-function LoadingMessage() {
-  return (
-    <div className="flex justify-start">
-      <div className="flex items-start gap-3">
-        <div className="w-7 h-7 rounded-full bg-indigo-100 flex items-center justify-center flex-shrink-0 overflow-hidden">
-          <img src="/Engram-Logo.png" alt="Engram" className="w-5 h-5 object-cover" />
-        </div>
-        <div className="bg-white border border-gray-100 rounded-2xl rounded-tl-md px-4 py-3.5 shadow-sm">
-          <div className="flex gap-1.5 items-center">
-            <span className="w-2 h-2 bg-indigo-300 rounded-full animate-bounce" style={{ animationDelay: '0ms' }} />
-            <span className="w-2 h-2 bg-indigo-300 rounded-full animate-bounce" style={{ animationDelay: '150ms' }} />
-            <span className="w-2 h-2 bg-indigo-300 rounded-full animate-bounce" style={{ animationDelay: '300ms' }} />
-          </div>
-        </div>
-      </div>
+      <span className="text-[#777093] font-normal">{score}%</span>
     </div>
   )
 }

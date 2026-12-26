@@ -4,16 +4,16 @@ import { getToken, isLoggedIn } from '../auth'
 const API = import.meta.env.VITE_API_URL
 
 const BADGE = {
-  youtube:  'bg-red-50 text-red-600 border-red-100',
-  pdf:      'bg-orange-50 text-orange-600 border-orange-100',
-  document: 'bg-blue-50 text-blue-600 border-blue-100',
-  note:     'bg-indigo-50 text-indigo-600 border-indigo-100',
-  article:  'bg-emerald-50 text-emerald-600 border-emerald-100',
-  leetcode: 'bg-amber-50 text-amber-600 border-amber-100',
+  youtube: 'bg-rose-50 text-rose-600 border-rose-100',
+  pdf: 'bg-orange-50 text-orange-600 border-orange-100',
+  document: 'bg-[#C2C9ED]/35 text-[#34304F] border-[#AEB9E5]/60',
+  note: 'bg-[#E8E1EF] text-[#34304F] border-[#C5B0CF]/60',
+  article: 'bg-emerald-50 text-emerald-700 border-emerald-100',
+  leetcode: 'bg-amber-50 text-amber-700 border-amber-100',
 }
 
 function badgeClass(type) {
-  return BADGE[type?.toLowerCase()] ?? 'bg-slate-100 text-slate-500 border-slate-200'
+  return BADGE[type?.toLowerCase()] ?? 'bg-[#F3F1F7] text-[#777093] border-[#E8E1EF]'
 }
 
 function formatSource(source) {
@@ -33,12 +33,12 @@ function formatDate(iso) {
 }
 
 export default function LibraryPage() {
-  const [items, setItems]     = useState([])
-  const [total, setTotal]     = useState(0)
+  const [items, setItems] = useState([])
+  const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(true)
-  const [error, setError]     = useState(null)
-  const [query, setQuery]     = useState('')
-  const [cardState, setCardState] = useState({}) // title -> { confirming, deleting, error }
+  const [error, setError] = useState(null)
+  const [query, setQuery] = useState('')
+  const [cardState, setCardState] = useState({})
 
   useEffect(() => {
     fetch(`${API}/library`)
@@ -79,7 +79,10 @@ export default function LibraryPage() {
   async function confirmDelete(title) {
     setCard(title, { deleting: true, error: null })
     try {
-      const res = await fetch(`${API}/library/${encodeURIComponent(title)}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${getToken()}` } })
+      const res = await fetch(`${API}/library/${encodeURIComponent(title)}`, {
+        method: 'DELETE',
+        headers: { Authorization: `Bearer ${getToken()}` },
+      })
       if (!res.ok) {
         const err = await res.json().catch(() => ({}))
         throw new Error(err.detail || `Server error ${res.status}`)
@@ -92,26 +95,25 @@ export default function LibraryPage() {
   }
 
   return (
-    <div className="h-full bg-white overflow-y-auto">
+    <div className="h-full mnemo-ambient-bg overflow-y-auto">
       <div className="max-w-2xl mx-auto px-6 py-10">
-
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-2xl font-bold text-slate-800 tracking-tight">Library</h1>
-          <p className="text-sm text-slate-400 mt-1">
+          <h1 className="text-2xl font-semibold text-[#34304F] tracking-tight">Library</h1>
+          <p className="text-sm text-[#777093] mt-1">
             {loading
               ? 'Loading your memories…'
               : error
               ? 'Could not load library.'
               : total === 0
               ? 'No memories saved yet.'
-              : `${total} item${total !== 1 ? 's' : ''} in your memory engine`}
+              : `${total} item${total !== 1 ? 's' : ''} in your Mnemo library`}
           </p>
         </div>
 
         {/* Error */}
         {error && (
-          <div className="mb-6 rounded-xl px-4 py-3 text-sm border flex items-start gap-2 bg-red-50 border-red-200 text-red-600">
+          <div className="mb-6 rounded-2xl px-4 py-3 text-sm border flex items-start gap-2 bg-red-50/90 border-red-200 text-red-600">
             <span className="text-base leading-none mt-0.5">✗</span>
             <span>{error}</span>
           </div>
@@ -120,22 +122,28 @@ export default function LibraryPage() {
         {/* Search */}
         {!loading && !error && total > 0 && (
           <div className="relative mb-6">
-            <svg className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
+            <svg
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#777093]"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+            >
               <path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
             </svg>
             <input
               type="text"
               value={query}
               onChange={e => setQuery(e.target.value)}
-              placeholder="Search by title or content type, or tag..."
-              className="w-full pl-10 pr-9 py-2.5 rounded-lg border border-gray-200 text-sm text-slate-700 placeholder-slate-400 outline-none focus:border-indigo-300 focus:ring-2 focus:ring-indigo-50 transition-all"
+              placeholder="Search by title, content type, or tag..."
+              className="w-full pl-10 pr-9 py-2.5 rounded-2xl text-sm mnemo-input"
             />
             {query && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Clear search"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors text-lg leading-none"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#777093] hover:text-[#34304F] transition-colors text-lg leading-none"
               >
                 ×
               </button>
@@ -147,13 +155,13 @@ export default function LibraryPage() {
         {loading && (
           <div className="space-y-3">
             {[...Array(4)].map((_, i) => (
-              <div key={i} className="rounded-xl border border-gray-100 p-4 space-y-2.5 animate-pulse">
+              <div key={i} className="mnemo-card rounded-2xl p-4 space-y-2.5 animate-pulse">
                 <div className="flex items-center justify-between gap-3">
-                  <div className="h-4 bg-slate-100 rounded w-2/5" />
-                  <div className="h-5 bg-slate-100 rounded-full w-16" />
+                  <div className="h-4 bg-[#E8E1EF] rounded w-2/5" />
+                  <div className="h-5 bg-[#E8E1EF] rounded-full w-16" />
                 </div>
-                <div className="h-3.5 bg-slate-100 rounded w-3/5" />
-                <div className="h-3 bg-slate-100 rounded w-1/4" />
+                <div className="h-3.5 bg-[#F3F1F7] rounded w-3/5" />
+                <div className="h-3 bg-[#F3F1F7] rounded w-1/4" />
               </div>
             ))}
           </div>
@@ -161,40 +169,40 @@ export default function LibraryPage() {
 
         {/* Empty state */}
         {!loading && !error && total === 0 && (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <div className="w-14 h-14 rounded-2xl bg-slate-100 flex items-center justify-center mb-4">
-              <svg className="w-6 h-6 text-slate-400" fill="none" stroke="currentColor" strokeWidth="1.75" viewBox="0 0 24 24">
+          <div className="mnemo-card rounded-3xl flex flex-col items-center justify-center py-16 text-center px-6">
+            <div className="w-14 h-14 rounded-2xl bg-[#E8E1EF] flex items-center justify-center mb-4">
+              <svg className="w-6 h-6 text-[#777093]" fill="none" stroke="currentColor" strokeWidth="1.75" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0H4" />
               </svg>
             </div>
-            <p className="text-sm font-medium text-slate-600">Nothing saved yet</p>
-            <p className="text-xs text-slate-400 mt-1">Head to the Feed page to add your first memory.</p>
+            <p className="text-sm font-medium text-[#34304F]">Nothing saved yet</p>
+            <p className="text-xs text-[#777093] mt-1">Head to the Feed page to add your first memory.</p>
           </div>
         )}
 
         {/* No search results */}
         {!loading && !error && total > 0 && filteredItems.length === 0 && (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <p className="text-sm font-medium text-slate-600">No results for &ldquo;{query}&rdquo;</p>
-            <p className="text-xs text-slate-400 mt-1">Try a different title, content type or tag.</p>
+          <div className="mnemo-card rounded-3xl flex flex-col items-center justify-center py-16 text-center px-6">
+            <p className="text-sm font-medium text-[#34304F]">No results for &ldquo;{query}&rdquo;</p>
+            <p className="text-xs text-[#777093] mt-1">Try a different title, content type, or tag.</p>
           </div>
         )}
 
         {/* Cards */}
         {!loading && !error && filteredItems.length > 0 && (
           <div className="space-y-3">
-            {filteredItems.map((item) => {
-              const src   = formatSource(item.source)
-              const date  = formatDate(item.date_ingested)
+            {filteredItems.map(item => {
+              const src = formatSource(item.source)
+              const date = formatDate(item.date_ingested)
               const state = cardState[item.title] || {}
               return (
                 <div
                   key={item.title}
-                  className="rounded-xl border border-gray-100 px-4 py-4 hover:border-indigo-100 hover:bg-slate-50 transition-colors"
+                  className="mnemo-card rounded-2xl px-5 py-4 hover:border-[#C5B0CF] transition-all"
                 >
                   {/* Title + badge + delete */}
                   <div className="flex items-start justify-between gap-3">
-                    <p className="text-sm font-semibold text-slate-800 leading-snug">{item.title}</p>
+                    <p className="text-sm font-semibold text-[#34304F] leading-snug">{item.title}</p>
                     <div className="flex items-center gap-2 flex-shrink-0">
                       <span className={`text-xs font-medium px-2.5 py-0.5 rounded-full border ${badgeClass(item.content_type)}`}>
                         {item.content_type || 'unknown'}
@@ -205,7 +213,7 @@ export default function LibraryPage() {
                           onClick={() => requestDelete(item.title)}
                           disabled={state.deleting}
                           aria-label={`Delete ${item.title}`}
-                          className="text-slate-300 hover:text-red-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+                          className="text-[#777093]/60 hover:text-red-500 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
                         >
                           <TrashIcon />
                         </button>
@@ -220,19 +228,19 @@ export default function LibraryPage() {
                         href={src.href}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="text-xs text-indigo-500 hover:text-indigo-600 hover:underline truncate block max-w-full transition-colors"
+                        className="text-xs text-[#6B5FA7] hover:text-[#34304F] hover:underline truncate block max-w-full transition-colors"
                       >
                         {src.label}
                       </a>
                     ) : (
-                      <p className="text-xs text-slate-400 truncate">{src.label}</p>
+                      <p className="text-xs text-[#777093] truncate">{src.label}</p>
                     )}
                   </div>
-                  
+
                   {/* Collection */}
                   {item.collection && (
                     <div className="mt-2">
-                      <span className="text-xs font-medium px-2 py-0.5 rounded-full bg-violet-50 text-violet-600 border border-violet-100">
+                      <span className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-[#D0B6CC]/25 text-[#34304F] border border-[#D0B6CC]/60">
                         {item.collection}
                       </span>
                     </div>
@@ -244,7 +252,7 @@ export default function LibraryPage() {
                       {item.tags.map(tag => (
                         <span
                           key={tag}
-                          className="text-xs font-medium px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-600 border border-indigo-100"
+                          className="text-xs font-medium px-2 py-0.5 rounded-full bg-[#F3F1F7] text-[#777093] border border-[#E8E1EF]"
                         >
                           {tag}
                         </span>
@@ -252,12 +260,12 @@ export default function LibraryPage() {
                     </div>
                   )}
 
-                  {/* Footer: chunks · date */}
-                  <div className="mt-2.5 flex items-center gap-3 text-xs text-slate-400">
+                  {/* Footer */}
+                  <div className="mt-2.5 flex items-center gap-3 text-xs text-[#777093]">
                     <span>{item.chunks} chunk{item.chunks !== 1 ? 's' : ''}</span>
                     {date && (
                       <>
-                        <span className="text-slate-200">&middot;</span>
+                        <span className="text-[#C5B0CF]">&middot;</span>
                         <span>{date}</span>
                       </>
                     )}
@@ -265,7 +273,7 @@ export default function LibraryPage() {
 
                   {/* Inline delete confirmation */}
                   {state.confirming && (
-                    <div className="mt-3 flex items-center gap-3 rounded-lg bg-red-50 border border-red-100 px-3 py-2 text-sm">
+                    <div className="mt-3 flex items-center gap-3 rounded-xl bg-red-50/90 border border-red-100 px-3 py-2 text-sm">
                       <span className="text-red-600">Delete this memory?</span>
                       <button
                         type="button"
@@ -279,7 +287,7 @@ export default function LibraryPage() {
                         type="button"
                         onClick={() => cancelDelete(item.title)}
                         disabled={state.deleting}
-                        className="text-slate-500 hover:text-slate-700 disabled:opacity-50 transition-colors"
+                        className="text-[#777093] hover:text-[#34304F] disabled:opacity-50 transition-colors"
                       >
                         Cancel
                       </button>
@@ -288,7 +296,7 @@ export default function LibraryPage() {
 
                   {/* Delete error */}
                   {state.error && (
-                    <div className="mt-3 rounded-lg bg-red-50 border border-red-100 px-3 py-2 text-xs text-red-600">
+                    <div className="mt-3 rounded-xl bg-red-50/90 border border-red-100 px-3 py-2 text-xs text-red-600">
                       {state.error}
                     </div>
                   )}
@@ -297,7 +305,6 @@ export default function LibraryPage() {
             })}
           </div>
         )}
-
       </div>
     </div>
   )

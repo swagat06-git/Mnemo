@@ -4,11 +4,11 @@ import TitleSelector from '../components/TitleSelector'
 const API = import.meta.env.VITE_API_URL
 
 export default function FlashcardsPage() {
-  const [phase, setPhase]       = useState('select')  // select | loading | study | done
-  const [cards, setCards]       = useState([])
-  const [index, setIndex]       = useState(0)
-  const [flipped, setFlipped]   = useState(false)
-  const [error, setError]       = useState(null)
+  const [phase, setPhase] = useState('select')
+  const [cards, setCards] = useState([])
+  const [index, setIndex] = useState(0)
+  const [flipped, setFlipped] = useState(false)
+  const [error, setError] = useState(null)
   const [titlesUsed, setTitlesUsed] = useState([])
 
   async function handleBegin(selectedTitles) {
@@ -66,13 +66,12 @@ export default function FlashcardsPage() {
   }
 
   return (
-    <div className="h-full bg-white overflow-y-auto">
+    <div className="h-full mnemo-ambient-bg overflow-y-auto">
       <div className="max-w-2xl mx-auto px-6 py-10">
-
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-2xl font-bold text-slate-800 tracking-tight">Flashcards</h1>
-          <p className="text-sm text-slate-400 mt-1">
+          <h1 className="text-2xl font-semibold text-[#34304F] tracking-tight">Flashcards</h1>
+          <p className="text-sm text-[#777093] mt-1">
             {phase === 'select' || phase === 'loading'
               ? 'Select topics to generate flashcards from your notes.'
               : `${titlesUsed.length} topic${titlesUsed.length !== 1 ? 's' : ''} · ${cards.length} cards`}
@@ -81,7 +80,7 @@ export default function FlashcardsPage() {
 
         {/* Error */}
         {error && (
-          <div className="mb-6 rounded-xl px-4 py-3 text-sm border bg-red-50 border-red-200 text-red-600 flex items-start gap-2">
+          <div className="mb-6 rounded-2xl px-4 py-3 text-sm border bg-red-50/90 border-red-200 text-red-600 flex items-start gap-2">
             <span className="text-base leading-none mt-0.5">✗</span>
             <span>{error}</span>
           </div>
@@ -91,8 +90,9 @@ export default function FlashcardsPage() {
         {(phase === 'select' || phase === 'loading') && (
           <>
             {phase === 'loading' && (
-              <div className="mb-6 rounded-xl px-4 py-4 border border-indigo-100 bg-indigo-50 flex items-center gap-3 text-sm text-indigo-700">
-                <Spinner className="text-indigo-500" />
+              <div className="mb-6 rounded-2xl px-4 py-4 border border-[#C5B0CF] bg-white/85 flex items-center gap-3 text-sm text-[#34304F] shadow-xs">
+                <img src="/mnemo-symbol.png" alt="Mnemo" className="w-6 h-6 object-contain animate-pulse" />
+                <Spinner />
                 <span>Generating flashcards from your notes…</span>
               </div>
             )}
@@ -119,13 +119,8 @@ export default function FlashcardsPage() {
 
         {/* Done phase */}
         {phase === 'done' && (
-          <CompletionScreen
-            total={cards.length}
-            onRestart={restart}
-            onEnd={endSession}
-          />
+          <CompletionScreen total={cards.length} onRestart={restart} onEnd={endSession} />
         )}
-
       </div>
     </div>
   )
@@ -141,18 +136,18 @@ function StudySession({ cards, index, flipped, onFlip, onNext, onPrev, onEnd }) 
       {/* Progress */}
       <div className="space-y-2">
         <div className="flex items-center justify-between text-sm">
-          <span className="text-slate-500 font-medium">Card {index + 1} of {total}</span>
+          <span className="text-[#34304F] font-medium">Card {index + 1} of {total}</span>
           <button
             type="button"
             onClick={onEnd}
-            className="text-xs text-slate-400 hover:text-slate-600 transition-colors font-medium"
+            className="text-xs text-[#777093] hover:text-[#34304F] transition-colors font-medium"
           >
             End Session
           </button>
         </div>
-        <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden">
+        <div className="w-full h-2 bg-[#E8E1EF] rounded-full overflow-hidden">
           <div
-            className="h-full bg-indigo-400 rounded-full transition-all duration-300"
+            className="h-full mnemo-gradient rounded-full transition-all duration-300"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -161,7 +156,7 @@ function StudySession({ cards, index, flipped, onFlip, onNext, onPrev, onEnd }) 
       {/* Flip card */}
       <div
         className="relative cursor-pointer select-none"
-        style={{ perspective: '1200px', height: '280px' }}
+        style={{ perspective: '1200px', height: '290px' }}
         onClick={onFlip}
       >
         <div
@@ -173,21 +168,25 @@ function StudySession({ cards, index, flipped, onFlip, onNext, onPrev, onEnd }) 
         >
           {/* Front */}
           <div
-            className="absolute inset-0 rounded-2xl border border-gray-100 shadow-sm bg-white flex flex-col items-center justify-center px-8 py-8"
+            className="absolute inset-0 rounded-3xl mnemo-card flex flex-col items-center justify-center px-8 py-8"
             style={{ backfaceVisibility: 'hidden' }}
           >
-            <span className="text-xs font-semibold text-indigo-400 uppercase tracking-widest mb-4">Question</span>
-            <p className="text-lg font-medium text-slate-800 text-center leading-relaxed">{card.question}</p>
-            <span className="mt-6 text-xs text-slate-400">Click to reveal answer</span>
+            <span className="text-xs font-semibold text-[#777093] uppercase tracking-widest mb-4">
+              Question
+            </span>
+            <p className="text-lg font-medium text-[#34304F] text-center leading-relaxed">{card.question}</p>
+            <span className="mt-6 text-xs text-[#777093]">Click to reveal answer</span>
           </div>
 
           {/* Back */}
           <div
-            className="absolute inset-0 rounded-2xl border border-indigo-100 shadow-sm bg-indigo-50 flex flex-col items-center justify-center px-8 py-8"
+            className="absolute inset-0 rounded-3xl border border-[#C5B0CF] shadow-md bg-gradient-to-br from-[#F7F2FA] via-[#EFEAF8] to-[#EAEFFB] flex flex-col items-center justify-center px-8 py-8"
             style={{ backfaceVisibility: 'hidden', transform: 'rotateY(180deg)' }}
           >
-            <span className="text-xs font-semibold text-indigo-500 uppercase tracking-widest mb-4">Answer</span>
-            <p className="text-base text-slate-700 text-center leading-relaxed">{card.answer}</p>
+            <span className="text-xs font-semibold text-[#6B5FA7] uppercase tracking-widest mb-4">
+              Answer
+            </span>
+            <p className="text-base text-[#34304F] text-center leading-relaxed">{card.answer}</p>
           </div>
         </div>
       </div>
@@ -197,7 +196,7 @@ function StudySession({ cards, index, flipped, onFlip, onNext, onPrev, onEnd }) 
         <button
           type="button"
           onClick={onFlip}
-          className="px-5 py-2 rounded-lg border border-gray-200 text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors flex items-center gap-2"
+          className="px-5 py-2 rounded-xl text-sm font-medium mnemo-btn-secondary flex items-center gap-2"
         >
           <FlipIcon />
           {flipped ? 'Show Question' : 'Reveal Answer'}
@@ -210,14 +209,14 @@ function StudySession({ cards, index, flipped, onFlip, onNext, onPrev, onEnd }) 
           type="button"
           onClick={onPrev}
           disabled={index === 0}
-          className="flex-1 py-2.5 rounded-lg border border-gray-200 text-sm font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+          className="flex-1 py-2.5 rounded-xl text-sm font-medium mnemo-btn-secondary disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
         >
           <ChevronLeft /> Previous
         </button>
         <button
           type="button"
           onClick={onNext}
-          className="flex-1 py-2.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-semibold transition-colors flex items-center justify-center gap-2"
+          className="flex-1 py-2.5 rounded-xl text-sm font-semibold mnemo-btn-primary flex items-center justify-center gap-2"
         >
           {index + 1 === cards.length ? 'Finish' : 'Next'} <ChevronRight />
         </button>
@@ -228,28 +227,30 @@ function StudySession({ cards, index, flipped, onFlip, onNext, onPrev, onEnd }) 
 
 function CompletionScreen({ total, onRestart, onEnd }) {
   return (
-    <div className="flex flex-col items-center justify-center py-16 text-center space-y-5">
-      <div className="w-16 h-16 rounded-2xl bg-emerald-50 flex items-center justify-center">
-        <svg className="w-8 h-8 text-emerald-500" fill="none" stroke="currentColor" strokeWidth="1.75" viewBox="0 0 24 24">
+    <div className="mnemo-card rounded-3xl flex flex-col items-center justify-center py-16 px-6 text-center space-y-5">
+      <div className="w-16 h-16 rounded-2xl mnemo-gradient flex items-center justify-center shadow-sm">
+        <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
         </svg>
       </div>
       <div>
-        <h2 className="text-xl font-bold text-slate-800">Session Complete!</h2>
-        <p className="text-sm text-slate-400 mt-1">You reviewed all {total} card{total !== 1 ? 's' : ''}.</p>
+        <h2 className="text-xl font-semibold text-[#34304F]">Session Complete!</h2>
+        <p className="text-sm text-[#777093] mt-1">
+          You reviewed all {total} card{total !== 1 ? 's' : ''}.
+        </p>
       </div>
       <div className="flex gap-3 w-full max-w-xs">
         <button
           type="button"
           onClick={onRestart}
-          className="flex-1 py-2.5 rounded-lg bg-indigo-500 hover:bg-indigo-600 text-white text-sm font-semibold transition-colors"
+          className="flex-1 py-2.5 rounded-xl text-sm font-semibold mnemo-btn-primary"
         >
           Restart
         </button>
         <button
           type="button"
           onClick={onEnd}
-          className="flex-1 py-2.5 rounded-lg border border-gray-200 text-slate-600 text-sm font-medium hover:bg-slate-50 transition-colors"
+          className="flex-1 py-2.5 rounded-xl text-sm font-medium mnemo-btn-secondary"
         >
           New Session
         </button>
@@ -260,9 +261,13 @@ function CompletionScreen({ total, onRestart, onEnd }) {
 
 function Spinner() {
   return (
-    <svg className="animate-spin w-4 h-4 flex-shrink-0" fill="none" viewBox="0 0 24 24">
+    <svg className="animate-spin w-4 h-4 flex-shrink-0 text-[#6B5FA7]" fill="none" viewBox="0 0 24 24">
       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" />
+      <path
+        className="opacity-75"
+        fill="currentColor"
+        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
+      />
     </svg>
   )
 }

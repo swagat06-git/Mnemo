@@ -1,4 +1,4 @@
-const TOKEN_KEY = 'engram_token'
+const TOKEN_KEY = 'mnemo_token'
 
 export function getToken() {
   return localStorage.getItem(TOKEN_KEY)
