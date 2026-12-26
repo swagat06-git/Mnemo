@@ -11,7 +11,7 @@ OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 QDRANT_HOST    = os.getenv("QDRANT_HOST", "localhost")
 QDRANT_PORT    = int(os.getenv("QDRANT_PORT", 6333))
 
-COLLECTION_NAME  = "engram"
+COLLECTION_NAME  = "mnemo"
 EMBEDDING_MODEL  = "text-embedding-3-small"
 VECTOR_SIZE      = 1536
 
@@ -82,6 +82,6 @@ def ingest(text: str, metadata: dict = None):
     return {"chunks_ingested": len(chunks)}
 
 if __name__ == "__main__":
-    sample_text = "This is a test. Engram is a personal memory engine."
+    sample_text = "This is a test. Mnemo is a personal memory engine."
     result = ingest(sample_text, metadata={"source": "test"})
     print(result)

@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from ingest import ingest
 from retrieve import retrieve
 
-app = FastAPI(title="Engram API", version="1.0.0")
+app = FastAPI(title="Mnemo API", version="1.0.0")
 
 app.add_middleware(
     CORSMiddleware,

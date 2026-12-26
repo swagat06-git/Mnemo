@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from ingest import ingest_text, ingest_file, ingest_url, qdrant_client, COLLECTION_NAME
 from retrieve import retrieve
 
-app = FastAPI(title="Engram API", version="2.0.0")
+app = FastAPI(title="Mnemo API", version="2.0.0")
 
 app.add_middleware(
     CORSMiddleware,

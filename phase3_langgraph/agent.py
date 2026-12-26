@@ -14,7 +14,7 @@ load_dotenv()
 
 QDRANT_HOST     = os.getenv("QDRANT_HOST", "localhost")
 QDRANT_PORT     = int(os.getenv("QDRANT_PORT", 6333))
-COLLECTION_NAME = "engram"
+COLLECTION_NAME = "mnemo"
 EMBEDDING_MODEL = "text-embedding-3-small"
 CHAT_MODEL      = "gpt-4o-mini"
 TOP_K           = 5
@@ -155,7 +155,7 @@ def generate(state: AgentState) -> dict:
     sources = _format_sources(state["chunks"])
 
     prompt = ChatPromptTemplate.from_template("""
-You are Engram, a personal memory assistant.
+You are Mnemo, a personal memory assistant.
 Answer the user's question using the context provided below as your primary source.
 If the context fully answers the question, base your answer on it alone.
 If the context only partially answers the question, supplement with your own general knowledge to fill the gaps — but clearly label those parts with "[General Knowledge]".
